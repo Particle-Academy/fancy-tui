@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`Pillbox` pills follow the theme.** They were always cyan; they now use the theme's `primary` colour, which is cyan in the default theme. **What to do:** nothing, unless you pass a theme with another `primary`: its pills change to that colour.
 - **CI: the lab-certificate gate verifies against the lab's rotated key list.**
   The lab's first signing key is retired: certificates it already issued still
   verify, and nothing new it signs ever can. Consumers do nothing.

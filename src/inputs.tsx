@@ -113,7 +113,7 @@ export function Pillbox({ id, value, onChange, inputValue, onInputChange }: Inte
   const commit = () => { const item = inputValue.trim().replace(/,$/, ""); if (item) onChange([...value, item]); onInputChange(""); };
   return <Row>{value.map((item) => <BadgeLike key={item}>{item}</BadgeLike>)}<Input id={`${id}:add`} value={inputValue} onChange={(next) => { if (next.endsWith(",")) { const item = next.slice(0, -1).trim(); if (item) onChange([...value, item]); onInputChange(""); } else onInputChange(next); }} onSubmit={commit} placeholder="add tag" /></Row>;
 }
-function BadgeLike({ children }: { children: ReactNode }) { return <InkText color="cyan">[{children}]</InkText>; }
+function BadgeLike({ children }: { children: ReactNode }) { return <Text tone="primary">[{children}]</Text>; }
 export function Slider({ id, value, onChange, min = 0, max = 100, step = 1, disabled, autoFocus = true }: InteractiveProps & { value: number; onChange: (value: number) => void; min?: number; max?: number; step?: number }) {
   const { isFocused } = useFocus({ id, isActive: !disabled, autoFocus }); useInput((_i, key) => { if (!isFocused) return; if (key.leftArrow) onChange(Math.max(min, value - step)); if (key.rightArrow) onChange(Math.min(max, value + step)); });
   return <Text tone={isFocused ? "primary" : "text"}>{"─".repeat(Math.max(0, Math.round((value - min) / (max - min) * 10)))}●{"─".repeat(Math.max(0, 10 - Math.round((value - min) / (max - min) * 10)))} {value}</Text>;
