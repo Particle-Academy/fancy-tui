@@ -93,16 +93,23 @@ it("keeps stderr apart from stdout", () => {
   assert.equal(view.stdout.lastFrame(), "out");
 });
 
-it("settle() waits for effects even when the machine stalls past its delay", async () => {
-  function Mounted() {
-    const [ready, setReady] = useState(false);
-    useEffect(() => setReady(true), []);
-    return <Text>{ready ? "ready" : "waiting"}</Text>;
+it("settle() waits for a focus repaint even when the machine stalls past its delay", async () => {
+  // Focus takes several hops: an effect registers the element, Ink's manager
+  // sets state, and only then does the element repaint. A chain of state
+  // updates from effects is the same shape, made long enough to be certain.
+  function Chain() {
+    const [hop, setHop] = useState(0);
+    useEffect(() => {
+      if (hop >= 5) return undefined;
+      const next = setImmediate(() => setHop(hop + 1));
+      return () => clearImmediate(next);
+    }, [hop]);
+    return <Text>hop {hop}</Text>;
   }
-  const view = render(<Mounted />);
+  const view = render(<Chain />);
   const pending = settle();
   const until = Date.now() + 80;
   while (Date.now() < until) { /* hold the event loop, as a loaded CI runner does */ }
   await pending;
-  assert.equal(view.lastFrame(), "ready");
+  assert.equal(view.lastFrame(), "hop 5");
 });
