@@ -37,6 +37,9 @@ slug per component (`tui-composer`, `tui-message-list`, `tui-live-region`,
   MCP side is not in this package: `registerTuiBridge` from
   `@particle-academy/agent-integrations/bridges/tui` exposes the registry as
   tools (`tui_surfaces_list`, `tui_surface_read`, `tui_action_invoke`, ...).
+  Components register only under a `<TuiSurfaceProvider>`, so include one in your
+  component tests. If an id is already registered, the first surface stays and the
+  component is skipped with a warning.
 - `useFocusManager` is re-exported from Ink, so programmatic focus needs no
   direct `ink` import.
 - Subpaths: `/keyboard`, `/markdown`, `/testing`.

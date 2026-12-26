@@ -44,7 +44,24 @@ export function TuiSurfaceProvider({ children, registry }: { children: ReactNode
   return <RegistryContext.Provider value={owned}>{children}</RegistryContext.Provider>;
 }
 export const useTuiSurfaceRegistry = () => useContext(RegistryContext);
+const warned = new WeakMap<TuiSurfaceRegistry, Set<string>>();
+
+/**
+ * Registers a surface while the component is mounted. When the id is already
+ * taken, the first registration stays and this one is skipped with one warning:
+ * a naming clash must not take the app down from inside an effect. To publish
+ * your own surface under a component's id, register it before rendering.
+ * `registry.register()` itself still throws on a duplicate.
+ */
 export function useTuiSurface(surface: TuiSurfaceDescriptor) {
   const registry = useTuiSurfaceRegistry();
-  useEffect(() => registry?.register(surface), [registry, surface]);
+  useEffect(() => {
+    if (!registry) return;
+    if (!registry.get(surface.id)) return registry.register(surface);
+    const ids = warned.get(registry) ?? new Set<string>();
+    warned.set(registry, ids);
+    if (ids.has(surface.id)) return;
+    ids.add(surface.id);
+    console.warn(`Fancy TUI: a surface with id "${surface.id}" is already registered; the "${surface.kind}" component with that id is not registered. Give one of them another id if agents need both.`);
+  }, [registry, surface]);
 }

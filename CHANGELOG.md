@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A component whose `id` your app already registered as a surface no longer
+  crashes on mount.** `Composer`, `MultilineInput`, `Modal`, `Drawer` and every
+  other component that registers itself threw `Duplicate Fancy TUI surface id`
+  from an effect, which ended the app after one frame. The first registration now
+  stays, the component's is skipped, and there is one warning per id. Two
+  components with the same id warn the same way. `registry.register()` still
+  throws on a duplicate. **What to do:** nothing. To publish your own surface under
+  a component's id, register it before rendering.
+
 ## [0.12.0] - 2026-12-26
 
 ### Security
