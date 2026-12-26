@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import React, { useEffect, useState } from "react";
 import { Box, Text, useInput } from "ink";
 import stringWidth from "string-width";
-import { cleanup, render } from "./render-harness.js";
+import { cleanup, render, settle } from "./render-harness.js";
 
 /**
  * The harness every Ink test in this package runs on, pinned by what those
@@ -13,7 +13,6 @@ import { cleanup, render } from "./render-harness.js";
 
 afterEach(() => cleanup());
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
 const SGR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;]*m`, "g");
 
 function Ticker({ onTick }: { onTick: () => void }) {
@@ -92,4 +91,18 @@ it("keeps stderr apart from stdout", () => {
   const view = render(<Text>out</Text>);
   assert.deepEqual(view.stderr.frames, []);
   assert.equal(view.stdout.lastFrame(), "out");
+});
+
+it("settle() waits for effects even when the machine stalls past its delay", async () => {
+  function Mounted() {
+    const [ready, setReady] = useState(false);
+    useEffect(() => setReady(true), []);
+    return <Text>{ready ? "ready" : "waiting"}</Text>;
+  }
+  const view = render(<Mounted />);
+  const pending = settle();
+  const until = Date.now() + 80;
+  while (Date.now() < until) { /* hold the event loop, as a loaded CI runner does */ }
+  await pending;
+  assert.equal(view.lastFrame(), "ready");
 });

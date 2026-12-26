@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
 import React from "react";
 import { Text as InkText, measureElement } from "ink";
-import { cleanup, render } from "./render-harness.js";
+import { cleanup, render, settle } from "./render-harness.js";
 import { FancyTuiProvider } from "./theme.js";
 import { Box } from "./layout.js";
 import { Button } from "./inputs.js";
@@ -14,7 +14,6 @@ afterEach(() => cleanup());
 // hit-test below therefore waits for the post-render flush before dispatching,
 // exactly as a real input handler would. Without this wait the tests would be
 // dispatching against zero-size boxes and pass or fail for the wrong reason.
-const settle = async () => { await new Promise((resolve) => setTimeout(resolve, 20)); };
 
 /** Center of a registered clickable's measured box, in root-relative coords. */
 function center(registry: ReturnType<typeof createMouseRegistry>, index: number) {

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, it } from "node:test";
 import React from "react";
-import { cleanup, render } from "./render-harness.js";
+import { cleanup, render, settle } from "./render-harness.js";
 
 import { FancyTuiProvider } from "./theme.js";
 import { Box } from "./layout.js";
@@ -22,7 +22,6 @@ import {
 
 afterEach(() => cleanup());
 
-const settle = async () => { await new Promise((resolve) => setTimeout(resolve, 20)); };
 
 it("exports a unique, fully-populated slug for every example", () => {
   assert.ok(SHOWCASE_EXAMPLES.length >= 60);

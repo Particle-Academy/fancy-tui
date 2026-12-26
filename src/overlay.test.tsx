@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
 import React, { type ReactNode } from "react";
 import { Box, Text as InkText } from "ink";
-import { cleanup, render } from "./render-harness.js";
+import { cleanup, render, settle } from "./render-harness.js";
 import { FancyTuiProvider } from "./theme.js";
 import { Card, Text } from "./layout.js";
 import { Modal } from "./navigation.js";
@@ -11,7 +11,6 @@ import { TuiSurfaceProvider, createTuiSurfaceRegistry } from "./registry.js";
 
 afterEach(() => cleanup());
 
-const settled = async () => { await new Promise((resolve) => setTimeout(resolve, 20)); };
 
 /**
  * The background every overlay test is judged against.
@@ -83,7 +82,7 @@ const rowOf = (frame: string, pattern: RegExp) => rowsOf(frame).findIndex((line)
 
 it("renders a modal as a centered overlay by default", async () => {
   const view = harness(<Modal id="confirm" open title="Deploy to production?" onClose={() => {}} />);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   const box = renderedBox(frame);
   assert.deepEqual(box, modalRect(bounds, "md"));
@@ -97,7 +96,7 @@ it("paints an opaque modal — nothing bleeds through its padding", async () => 
   // the layout showing through its own margins (`│unOVERLAY .│`). The fill
   // layer underneath is what makes this pass.
   const view = harness(<Modal id="confirm" open title="Deploy?" onClose={() => {}} />);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.ok(frame.includes(BG), "backdrop missing — the test would pass trivially");
   for (const [index, row] of regionOf(frame, modalRect(bounds, "md")).entries()) {
@@ -107,7 +106,7 @@ it("paints an opaque modal — nothing bleeds through its padding", async () => 
 
 it("renders a modal in flow when inline is set", async () => {
   const view = harness(<Modal id="confirm" open inline title="Deploy?" onClose={() => {}} />);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /Deploy\?/);
   assert.equal(intactBackdropRows(frame), H, "an inline modal must not paint over the layout");
@@ -118,7 +117,7 @@ it("falls back to inline when the terminal is too small for an overlay", async (
   // 20x6 is under OVERLAY_MIN_WIDTH/HEIGHT: a bordered panel costs 2 columns
   // and 2 rows before it holds a character, so an overlay there is just noise.
   const view = harness(<Modal id="confirm" open title="Deploy?" onClose={() => {}} />, 20, 6);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.equal(intactBackdropRows(frame, 20), 6, "a too-small terminal must not get an overlay");
   assert.match(frame, /Deploy\?/);
@@ -126,11 +125,11 @@ it("falls back to inline when the terminal is too small for an overlay", async (
 
 it("keeps the modal size scale honest — sm is smaller than lg", async () => {
   const small = harness(<Modal id="a" open size="sm" title="S" onClose={() => {}} />);
-  await settled();
+  await settle();
   const smallBox = renderedBox(small.lastFrame() ?? "");
   cleanup();
   const large = harness(<Modal id="b" open size="lg" title="L" onClose={() => {}} />);
-  await settled();
+  await settle();
   const largeBox = renderedBox(large.lastFrame() ?? "");
   assert.ok(largeBox.width > smallBox.width, `lg ${largeBox.width} !> sm ${smallBox.width}`);
   assert.ok(largeBox.height > smallBox.height, `lg ${largeBox.height} !> sm ${smallBox.height}`);
@@ -144,7 +143,7 @@ it("renders Modal.Header, Modal.Body and Modal.Footer slots", async () => {
       <Modal.Footer><Text>enter to confirm</Text></Modal.Footer>
     </Modal>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   for (const expected of [/Deploy/, /2 pending approvals\./, /enter to confirm/]) assert.match(frame, expected);
 });
@@ -161,7 +160,7 @@ it("registers a modal surface an agent can read and close", async () => {
       </TuiSurfaceProvider>
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const surface = registry.get("confirm");
   assert.ok(surface, "Modal did not register a surface");
   assert.equal(surface.kind, "modal");
@@ -177,7 +176,7 @@ it("registers a modal surface an agent can read and close", async () => {
 it("anchors a drawer to each of the four sides", async () => {
   for (const side of ["left", "right", "top", "bottom"] as const) {
     const view = harness(<Drawer id={`d-${side}`} open side={side} title={side} onClose={() => {}} />);
-    await settled();
+    await settle();
     const frame = view.lastFrame() ?? "";
     assert.deepEqual(renderedBox(frame), drawerRect(bounds, side, "md"), `wrong box for side=${side}`);
     const expected = {
@@ -199,7 +198,7 @@ it("sizes a drawer along its own axis, filling the cross axis", async () => {
   // so assert the axis each size actually moved.
   const boxFor = async (side: "right" | "bottom", size: "sm" | "lg") => {
     const view = harness(<Drawer id={`d-${side}-${size}`} open side={side} size={size} title="x" onClose={() => {}} />);
-    await settled();
+    await settle();
     const box = renderedBox(view.lastFrame() ?? "");
     cleanup();
     return box;
@@ -223,7 +222,7 @@ it("sizes a drawer along its own axis, filling the cross axis", async () => {
 it("paints an opaque drawer on every side", async () => {
   for (const side of ["left", "right", "top", "bottom"] as const) {
     const view = harness(<Drawer id={`o-${side}`} open side={side} title={side} onClose={() => {}} />);
-    await settled();
+    await settle();
     const frame = view.lastFrame() ?? "";
     assert.ok(frame.includes(BG), "backdrop missing — the test would pass trivially");
     for (const [index, row] of regionOf(frame, drawerRect(bounds, side, "md")).entries()) {
@@ -246,7 +245,7 @@ it("attaches a drawer to a Card region via bounds", async () => {
       </Card>
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   const box = renderedBox(frame);
   // Card border occupies column 0 and column 39; the drawer stays inside it.
@@ -260,7 +259,7 @@ it("attaches a drawer to a Card region via bounds", async () => {
 
 it("renders a drawer in flow when inline is set", async () => {
   const view = harness(<Drawer id="d" open inline title="Filters" onClose={() => {}} />);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /Filters/);
   assert.equal(intactBackdropRows(frame), H, "an inline drawer must not paint over the layout");
@@ -278,7 +277,7 @@ it("registers a drawer surface an agent can read and close", async () => {
       </TuiSurfaceProvider>
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const surface = registry.get("filters");
   assert.ok(surface, "Drawer did not register a surface");
   assert.equal(surface.kind, "drawer");
@@ -297,8 +296,8 @@ it("closes a drawer and a modal on escape", async () => {
       <Drawer id="d" open title="Filters" onClose={() => { closed += 1; }} />
     </>,
   );
-  await settled();
+  await settle();
   view.stdin.write("");
-  await settled();
+  await settle();
   assert.equal(closed, 2);
 });

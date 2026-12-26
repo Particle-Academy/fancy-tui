@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
 import React from "react";
-import { cleanup, render } from "./render-harness.js";
+import { cleanup, render, settle } from "./render-harness.js";
 import stringWidth from "string-width";
 import { FancyTuiProvider } from "./theme.js";
 import { Card, Header, Hero, Panel, Responsive, Row, Screen, Stack, StatusBar, Text } from "./layout.js";
@@ -29,7 +29,6 @@ it("keeps committed messages separate from the changing live region", () => {
 // without it the negative tests would pass trivially against the initial frame
 // rather than proving focus is never claimed.
 
-const settled = async () => { await new Promise((resolve) => setTimeout(resolve, 20)); };
 const FOCUSED_BORDER = /[╔╗║╚╝]/;
 
 it("focuses the composer on mount so the first keystroke is not swallowed (#1)", async () => {
@@ -41,7 +40,7 @@ it("focuses the composer on mount so the first keystroke is not swallowed (#1)",
       <MultilineInput id="prompt" value="" onChange={() => {}} placeholder="type here" />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", FOCUSED_BORDER);
 });
 
@@ -51,7 +50,7 @@ it("does not claim focus when autoFocus is off", async () => {
       <MultilineInput id="prompt" value="" onChange={() => {}} placeholder="type here" autoFocus={false} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.doesNotMatch(frame, FOCUSED_BORDER);
   assert.doesNotMatch(frame, /▌/);
@@ -66,7 +65,7 @@ it("shows a cursor in a focused EMPTY composer (#2)", async () => {
       <MultilineInput id="prompt" value="" onChange={() => {}} placeholder="type here" />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", /▌type here/);
 });
 
@@ -76,7 +75,7 @@ it("shows a cursor in a focused empty single-line Input (#2)", async () => {
       <Input id="q" value="" onChange={() => {}} placeholder="search" />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", /▌search/);
 });
 
@@ -86,7 +85,7 @@ it("keeps the cursor inline at the offset once text exists", async () => {
       <MultilineInput id="prompt" value="abcd" onChange={() => {}} cursor={{ offset: 2 }} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", /ab▌cd/);
 });
 
@@ -99,7 +98,7 @@ it("lets the first mounted focusable win rather than stealing focus", async () =
       <Input id="second" value="" onChange={() => {}} placeholder="bravo" />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.equal((frame.match(/▌/g) ?? []).length, 1);
   assert.match(frame, /▌alpha/);
@@ -114,7 +113,7 @@ it("lets the first mounted focusable win rather than stealing focus", async () =
 
 it("renders a Header whose status is a plain string", async () => {
   const view = render(<FancyTuiProvider><Header title="Fancy TUI" status="connected" /></FancyTuiProvider>);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /Fancy TUI/);
   assert.match(frame, /connected/);
@@ -122,7 +121,7 @@ it("renders a Header whose status is a plain string", async () => {
 
 it("renders a StatusBar built entirely from strings", async () => {
   const view = render(<FancyTuiProvider><StatusBar left="3 workers" center="main" right="Ctrl+R refresh" /></FancyTuiProvider>);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /3 workers/);
   assert.match(frame, /main/);
@@ -139,7 +138,7 @@ it("renders string children inside Stack, Row, Panel, and Screen", async () => {
       </Screen>
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   for (const expected of [/stack text/, /row text/, /panel text/]) {
     assert.match(frame, expected);
@@ -148,13 +147,13 @@ it("renders string children inside Stack, Row, Panel, and Screen", async () => {
 
 it("still renders element children unchanged", async () => {
   const view = render(<FancyTuiProvider><Header title="T" status={<Text>wrapped</Text>} /></FancyTuiProvider>);
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", /wrapped/);
 });
 
 it("renders mixed string and element children", async () => {
   const view = render(<FancyTuiProvider><Row>{"plain "}<Text>element</Text></Row></FancyTuiProvider>);
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /plain/);
   assert.match(frame, /element/);
@@ -189,7 +188,7 @@ it("renders a Card.Header holding an element, not just a string", async () => {
       </Card>
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /Production/);
   assert.match(frame, /2 pending approvals\./);
@@ -197,7 +196,7 @@ it("renders a Card.Header holding an element, not just a string", async () => {
 
 it("still renders a plain-string Card.Header", async () => {
   const view = render(<FancyTuiProvider><Card><Card.Header>Production</Card.Header></Card></FancyTuiProvider>);
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", /Production/);
 });
 

@@ -117,3 +117,18 @@ export function cleanup(): void {
   }
   mounted.clear();
 }
+
+/**
+ * Wait for effects and the repaints they cause to reach the frame.
+ *
+ * The delay alone is a race: when the machine stalls for longer than the delay,
+ * the timer is already due and fires BEFORE React's scheduled work, so the test
+ * reads the frame from before the effect. React schedules through the event
+ * loop, so the turns after the delay let that work finish however late it is.
+ */
+export async function settle(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  for (let turn = 0; turn < 20; turn += 1) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+}

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, it } from "node:test";
 import React from "react";
-import { cleanup, render } from "./render-harness.js";
+import { cleanup, render, settle } from "./render-harness.js";
 import { FancyTuiProvider } from "./theme.js";
 import { Text } from "./layout.js";
 import {
@@ -14,7 +14,6 @@ import {
 
 afterEach(() => cleanup());
 
-const settled = async () => { await new Promise((resolve) => setTimeout(resolve, 20)); };
 const lines = (n: number) => Array.from({ length: n }, (_, i) => `line-${i + 1}`).join("\n");
 
 // ── Segmentation ────────────────────────────────────────────────────────────
@@ -86,7 +85,7 @@ it("shows only a viewport of a document taller than the terminal", async () => {
       <DocumentViewer id="doc" value={lines(50)} format="text" height={5} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /line-1\b/);
   assert.doesNotMatch(frame, /line-20\b/);
@@ -98,7 +97,7 @@ it("reports its position", async () => {
       <DocumentViewer id="doc" value={lines(50)} format="text" height={5} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", /1–5 \/ 50/);
 });
 
@@ -108,7 +107,7 @@ it("honours a controlled scroll offset", async () => {
       <DocumentViewer id="doc" value={lines(50)} format="text" height={5} scrollOffset={20} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /line-21\b/);
   assert.doesNotMatch(frame, /line-1\b/);
@@ -120,7 +119,7 @@ it("clamps a controlled offset past the end", async () => {
       <DocumentViewer id="doc" value={lines(10)} format="text" height={5} scrollOffset={999} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   // 10 lines, 5 visible → the furthest first line is 6.
   assert.match(view.lastFrame() ?? "", /6–10 \/ 10/);
 });
@@ -131,7 +130,7 @@ it("omits the indicator when everything already fits", async () => {
       <DocumentViewer id="doc" value={lines(3)} format="text" height={10} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   assert.doesNotMatch(view.lastFrame() ?? "", /\d+–\d+ \/ \d+/);
 });
 
@@ -145,7 +144,7 @@ it("renders a registered extension's component in place", async () => {
       <DocumentViewer id="doc" value={"top\n<note>hi</note>"} format="text" height={10} />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   assert.match(view.lastFrame() ?? "", /\[NOTE hi\]/);
   unregisterDocumentExtension("note");
 });
@@ -163,7 +162,7 @@ it("lets an instance extension override a global one", async () => {
       />
     </FancyTuiProvider>,
   );
-  await settled();
+  await settle();
   const frame = view.lastFrame() ?? "";
   assert.match(frame, /LOCAL/);
   assert.doesNotMatch(frame, /GLOBAL/);
