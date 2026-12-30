@@ -4,6 +4,7 @@ import { Text } from "./layout.js";
 import { useFancyTui } from "./theme.js";
 import { useTuiSurface } from "./registry.js";
 import { renderMarkdown } from "./markdown/render.js";
+import { stripTrailingNewlines } from "./trailing.js";
 import type { InteractiveProps } from "./types.js";
 
 /**
@@ -167,7 +168,7 @@ export function DocumentViewer({
       segments.map((seg) => {
         if (seg.type === "markdown") {
           const text = format === "markdown" ? renderMarkdown(seg.content) : seg.content;
-          return { kind: "lines" as const, lines: text.replace(/\n+$/, "").split("\n") };
+          return { kind: "lines" as const, lines: stripTrailingNewlines(text).split("\n") };
         }
         const ext = merged.find((e) => e.tag === seg.tag);
         return { kind: "node" as const, tag: seg.tag, ext, content: seg.content, attributes: seg.attributes };

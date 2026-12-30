@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Markdown and document text with a long run of blank lines in the middle renders in linear time.** With
+  60,000 of them, one code block held the terminal for several seconds. Upgrade if your app shows text that
+  an agent or another person writes. The output is the same; nothing to change.
+
 ## [0.12.1] - 2026-12-26
 
 ### Fixed

@@ -1,5 +1,6 @@
 import chalk, { Chalk, type ChalkInstance } from "chalk";
 import { Marked, type Token, type Tokens } from "marked";
+import { stripTrailingNewlines } from "../trailing.js";
 import { highlightCode } from "./highlight.js";
 import {
   columns,
@@ -186,7 +187,7 @@ function block(token: Token, width: number): Line[] {
     }
     case "code": {
       const code = token as Tokens.Code;
-      const text = code.text.replace(/\n+$/, "");
+      const text = stripTrailingNewlines(code.text);
       if (text === "") return [];
       return indent(splitLines(highlightCode(text, code.lang)));
     }
@@ -202,7 +203,7 @@ function block(token: Token, width: number): Line[] {
     case "hr":
       return [[span("-".repeat(Math.max(1, width - 1)), [])]];
     case "html": {
-      const html = (token as Tokens.HTML).text.replace(/\n+$/, "");
+      const html = stripTrailingNewlines((token as Tokens.HTML).text);
       return html.split("\n").map((line) => (line === "" ? [] : [span(line, [], "html")]));
     }
     default: {
@@ -348,7 +349,7 @@ function trimEnd(lines: Line[]): Line[] {
   const trimmed = mergeSpans(last).map((s) => ({ ...s }));
   while (trimmed.length > 0) {
     const tail = trimmed[trimmed.length - 1]!;
-    tail.text = tail.text.replace(/\s+$/, "");
+    tail.text = tail.text.trimEnd();
     if (tail.text !== "") break;
     trimmed.pop();
   }
