@@ -1,4 +1,6 @@
 import { renderTerminalMarkdown } from "./terminal.js";
+import type { MarkdownLimits } from "./limits.js";
+export { DEFAULT_MARKDOWN_MAX_DEPTH, type MarkdownLimits } from "./limits.js";
 
 // C0 control codes we keep: TAB (9), LF (10), CR (13). Everything else in
 // 0x00-0x1F, plus DEL (0x7F), is stripped from untrusted markdown before it
@@ -29,6 +31,6 @@ function stripControlChars(source: string): string {
  * Colour follows chalk's detection of the environment (`FORCE_COLOR`, a TTY);
  * with colour off the output is plain text in the same layout.
  */
-export function renderMarkdown(source: string): string {
-  return renderTerminalMarkdown(stripControlChars(source));
+export function renderMarkdown(source: string, limits: MarkdownLimits = {}): string {
+  return renderTerminalMarkdown(stripControlChars(source), limits);
 }

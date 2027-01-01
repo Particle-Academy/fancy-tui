@@ -3,7 +3,7 @@ import { Box, Text as InkText, useInput } from "ink";
 import { Text } from "./layout.js";
 import { useFancyTui } from "./theme.js";
 import { useTuiSurface } from "./registry.js";
-import { renderMarkdown } from "./markdown/render.js";
+import { renderMarkdown, type MarkdownLimits } from "./markdown/render.js";
 import { stripTrailingNewlines } from "./trailing.js";
 import type { InteractiveProps } from "./types.js";
 
@@ -119,6 +119,8 @@ export interface DocumentViewerProps extends InteractiveProps {
   value: string;
   /** `"text"` skips markdown rendering — for logs and raw output. */
   format?: "markdown" | "text";
+  /** Markdown nesting budget; default 64, with plain source above the limit. */
+  markdownLimits?: MarkdownLimits;
   /** Visible rows. Content taller than this scrolls. Default 20. */
   height?: number;
   /** Controlled scroll offset (first visible line). */
@@ -141,6 +143,7 @@ export function DocumentViewer({
   id,
   value,
   format = "markdown",
+  markdownLimits,
   height = 20,
   scrollOffset,
   onScrollChange,
@@ -167,13 +170,13 @@ export function DocumentViewer({
     () =>
       segments.map((seg) => {
         if (seg.type === "markdown") {
-          const text = format === "markdown" ? renderMarkdown(seg.content) : seg.content;
+          const text = format === "markdown" ? renderMarkdown(seg.content, markdownLimits) : seg.content;
           return { kind: "lines" as const, lines: stripTrailingNewlines(text).split("\n") };
         }
         const ext = merged.find((e) => e.tag === seg.tag);
         return { kind: "node" as const, tag: seg.tag, ext, content: seg.content, attributes: seg.attributes };
       }),
-    [segments, format, merged],
+    [segments, format, merged, markdownLimits],
   );
 
   // An extension block occupies one row in the scroll model. Precise height

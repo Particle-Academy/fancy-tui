@@ -43,6 +43,11 @@ slug per component (`tui-composer`, `tui-message-list`, `tui-live-region`,
 - `useFocusManager` is re-exported from Ink, so programmatic focus needs no
   direct `ink` import.
 - Subpaths: `/keyboard`, `/markdown`, `/testing`.
+- Markdown nesting defaults to 64. Above the limit, the source is shown as plain
+  text with terminal control characters removed. Set `renderMarkdown(text,
+  { maxDepth: 32 })`, or pass `markdownLimits={{ maxDepth: 32 }}` to `Markdown`,
+  `Message`, `MessageList` or `DocumentViewer`. Each streaming update gets its
+  own budget. Limits must be positive safe integers; ordinary output is unchanged.
 
 ## Traps
 

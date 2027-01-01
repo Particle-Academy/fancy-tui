@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Deeply nested Markdown now shows as plain text instead of exhausting the
+  stack, and inline scanning stays linear for long text.** This also applies to
+  streaming messages and document views. Upgrade if your app displays text from
+  other people or agents. Ordinary output is unchanged. Apps may set `maxDepth`
+  on `renderMarkdown` or `markdownLimits` on Markdown components; the default is
+  64. Terminal control characters remain removed from the plain-text fallback.
+
 ## [0.12.2] - 2026-12-30
 
 ### Security

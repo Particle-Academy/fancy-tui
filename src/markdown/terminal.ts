@@ -1,5 +1,6 @@
 import chalk, { Chalk, type ChalkInstance } from "chalk";
-import { Marked, type Token, type Tokens } from "marked";
+import { type Token, type Tokens } from "marked";
+import { lexMarkdown, type MarkdownLimits } from "./limits.js";
 import { stripTrailingNewlines } from "../trailing.js";
 import { highlightCode } from "./highlight.js";
 import {
@@ -28,7 +29,7 @@ import {
  * Internal. The public surface is `renderMarkdown(source)`.
  */
 
-export interface TerminalMarkdownOptions {
+export interface TerminalMarkdownOptions extends MarkdownLimits {
   /** Wrap width in terminal columns. Default 80. */
   width?: number;
   /** Chalk colour level (0-3). Default: detected from the environment, like chalk itself. */
@@ -72,8 +73,6 @@ function stylers(c: ChalkInstance): Record<StyleName, Styler> {
     deletion: c.red,
   };
 }
-
-const parser = new Marked();
 
 // marked hands text through raw; these five are what an author types to mean a
 // literal character. Code spans and code blocks are literal and never decoded.
@@ -332,7 +331,8 @@ export function renderTerminalMarkdown(source: string, options: TerminalMarkdown
     c = chalkByLevel.get(options.level) ?? new Chalk({ level: options.level });
     chalkByLevel.set(options.level, c);
   }
-  const tokens = parser.lexer(source);
+  const tokens = lexMarkdown(source, options);
+  if (tokens === null) return source;
   return toAnsi(trimEnd(blocks(tokens, width, 1)), c);
 }
 
