@@ -1,6 +1,6 @@
 {
     "name": "@particle-academy/fancy-tui",
-    "version": "0.12.2",
+    "version": "0.12.3",
     "description": "Ink components for Human+ terminal applications",
     "repository": {
         "type": "git",
